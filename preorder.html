@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Atmotrix Pre-Order</h2>
+  <h3>The Atmotrix is a portable device that tracks air quality using the Air Quality Index (AQI). 
+    It helps people, especially those sensitive to pollution, stay aware and protect their health. 
+    It uses the MQ-135 gas sensor to detect harmful gases, ensuring accurate air quality monitoring. 
+    </h3>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="value1">Arduino Uno (ver1 - 659) </option>
+      <option value="value2">Arduino Nano (ver2 - 899)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+<script>
+
+  // COOKIE FUNCTIONS
+  function setCookie(name, value, maxAge) {
+    let cookieStr = name + "=" + encodeURIComponent(value);
+    cookieStr += "; path=/";
+    document.cookie = cookieStr;
+  }
+
+  function getCookie(name) {
+    let cookieName = name + "=";
+    let cookieArray = document.cookie.split(';');
+    
+    for(let i = 0; i < cookieArray.length; i++) {
+      let cookie = cookieArray[i].trim();
+      if(cookie.indexOf(cookieName) === 0) {
+        return decodeURIComponent(cookie.substring(cookieName.length));
+      }
+    }
+    return "";
+  }
+
+  function deleteCookie(name) {
+    setCookie(name, "", -1);
+  }
+
+  // VALIDATION FUNCTION
+  function validateForm() {
+    const errors = [];
+    
+    const name = document.getElementById("name").value.trim();
+    const variant = document.getElementById("variant").value.trim();
+    const quantity = document.getElementById("quantity").value.trim();
+    const pickup = document.getElementById("pickup").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const terms = document.getElementById("terms").checked;
+    
+    if(!name) errors.push("customer name");
+    if(!variant) errors.push("product");
+    if(!quantity || quantity <= 0) errors.push("quantity");
+    if(!pickup) errors.push("pickup method");
+    if(pickup === "Delivery" && !address) errors.push("address");
+    if(!terms) errors.push("terms acceptance");
+    
+    if(errors.length > 0) {
+      const errorMsg = "The following fields cannot be empty: " + errors.join(", ");
+      document.getElementById("errorMsg").innerHTML = errorMsg;
+      return false;
+    }
+    return true;
+  }
+
+  // MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    // Validate form
+    if(!validateForm()) {
+      return false;
+    }
+
+    // Get form values
+    const name = document.getElementById("name").value.trim();
+    const variant = document.getElementById("variant").value;
+    const quantity = document.getElementById("quantity").value;
+    const pickup = document.getElementById("pickup").value;
+    const address = document.getElementById("address").value.trim();
+
+    // customer name using cookies
+    setCookie("customerName", name);
+
+    //  data using localStorage
+    localStorage.setItem("product", variant);
+    localStorage.setItem("quantity", quantity);
+    localStorage.setItem("pickupMethod", pickup);
+    localStorage.setItem("address", address);
+
+    // Redirect to summary.html
+    window.location.href = "summary.html";
+
+    return false;
+  }
+
+  // LOAD PREVIOUS ORDER
+  function loadPreviousOrder() {
+    const name = getCookie("customerName");
+    const product = localStorage.getItem("product");
+    const quantity = localStorage.getItem("quantity");
+    const pickupMethod = localStorage.getItem("pickupMethod");
+    const address = localStorage.getItem("address");
+
+    // Check if any data exists
+    if(!name && !product && !quantity && !pickupMethod) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data";
+      return;
+    }
+
+    // Populate fields with stored data
+    if(name) document.getElementById("name").value = name;
+    if(product) document.getElementById("variant").value = product;
+    if(quantity) document.getElementById("quantity").value = quantity;
+    if(pickupMethod) document.getElementById("pickup").value = pickupMethod;
+    if(address) document.getElementById("address").value = address;
+  }
+
+</script>
+
+</body>
+</html>
+
